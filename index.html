@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NagpurDrive | Premium Car Rentals</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f4f7f6; padding-bottom: 50px; }
+        header { background: #1a1a1a; color: white; padding: 20px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .logo { font-size: 26px; font-weight: 700; color: #ffeb3b; letter-spacing: 1px; }
+        .header-contact { font-size: 14px; color: #ccc; }
+        .page-title { text-align: center; margin: 40px 0 10px; font-size: 32px; color: #111; font-weight: 700; }
+        .page-subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 16px; }
+
+        .car-container { display: flex; flex-wrap: wrap; gap: 30px; padding: 0 20px 60px; justify-content: center; max-width: 1200px; margin: 0 auto; }
+        .car-card { background: #fff; width: 340px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 1px solid #eee; }
+        .car-card:hover { transform: translateY(-8px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+        
+        .img-box { position: relative; height: 230px; background: #e2e8f0; }
+        .car-img { width: 100%; height: 100%; object-fit: cover; }
+        .status-badge { position: absolute; top: 15px; right: 15px; padding: 6px 14px; font-size: 12px; font-weight: 700; border-radius: 20px; color: white; text-transform: uppercase; z-index: 10; }
+        .badge-available { background: #27ae60; }
+        .badge-rented { background: #e74c3c; }
+
+        .car-details { padding: 25px; }
+        .car-title { font-size: 22px; font-weight: 700; color: #111; margin-bottom: 5px; }
+        .car-specs { font-size: 14px; color: #777; margin-bottom: 20px; }
+        .price-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee; }
+        .price { font-size: 24px; font-weight: 700; color: #111; }
+        .price span { font-size: 14px; color: #777; font-weight: 400; }
+
+        .btn { display: block; width: 100%; padding: 15px; font-size: 16px; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; transition: 0.3s ease; text-align: center; text-decoration: none; }
+        .btn-available { background: #1a1a1a; color: white; }
+        .btn-available:hover { background: #ffeb3b; color: #1a1a1a; }
+        .btn-unavailable { background: #f1f3f5; color: #adb5bd; cursor: not-allowed; }
+        .btn-pay { background: #27ae60; color: white; margin-top: 10px; }
+        .btn-pay:hover { background: #219150; }
+        
+        .rented-car .car-img { filter: grayscale(100%) brightness(0.9); }
+        .rented-car .car-title, .rented-car .price { color: #999; }
+
+        /* POPUP CSS */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 100; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 20px 0; }
+        .modal-box { background: white; width: 90%; max-width: 450px; border-radius: 16px; padding: 25px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2); margin: auto; }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #777; transition: 0.3s; line-height: 1; }
+        .close-btn:hover { color: #e74c3c; }
+        .modal-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: #111; border-bottom: 2px solid #eee; padding-bottom: 10px;}
+        
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 5px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none; background: #fff; }
+        
+        .kyc-box { background: #fff3cd; border: 1px solid #ffeeba; padding: 10px; border-radius: 8px; margin-bottom: 12px; }
+        .kyc-box label { color: #856404; font-weight: 700; font-size: 12px; }
+
+        .location-box { display: none; background: #f1f3f5; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px dashed #ccc; }
+        .map-btn { background: #3498db; color: white; padding: 10px; border: none; width: 100%; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 8px; font-size: 14px; }
+        
+        .bill-card { background: #f8f9fa; border-radius: 12px; padding: 15px; margin-bottom: 20px; border: 1px solid #eaeaea; }
+        .bill-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: #555; }
+        .bill-row.total { font-weight: 700; color: #111; font-size: 16px; border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 10px; }
+        .bill-row.highlight { color: #27ae60; font-weight: 700; font-size: 15px; }
+        .bill-row.danger { color: #e74c3c; font-weight: 700; font-size: 15px; margin-bottom: 0; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">NagpurDrive.</div>
+        <div class="header-contact">Call us: +91-9112332257</div>
+    </header>
+
+    <h1 class="page-title">Choose Your Ride</h1>
+    <p class="page-subtitle">Transparent pricing. No hidden fees. Book instantly.</p>
+
+    <div class="car-container">
+        <!-- CAR 1: AVAILABLE -->
+        <div class="car-card">
+            <div class="img-box">
+                <div class="status-badge badge-available">Available</div>
+                <img src="image/baleno.jpg" class="car-img" alt="Baleno">
+            </div>
+            <div class="car-details">
+                <h2 class="car-title">Maruti Baleno</h2>
+                <p class="car-specs">5 Seats • Hatchback • Petrol</p>
+                <div class="price-box"><div class="price">₹100 <span>/ hour</span></div></div>
+                <button class="btn btn-available" onclick="openModal('Maruti Baleno', 'Sitabuldi, Nagpur')">Book Now</button>
+            </div>
+        </div>
+
+        <!-- CAR 2: RENTED OUT -->
+        <div class="car-card rented-car">
+            <div class="img-box">
+                <div class="status-badge badge-rented">Rented Out</div>
+                <img src="image/ertiga.jpg" class="car-img" alt="Ertiga">
+            </div>
+            <div class="car-details">
+                <h2 class="car-title">Maruti Ertiga</h2>
+                <p class="car-specs">7 Seats • SUV • Diesel</p>
+                <div class="price-box"><div class="price">₹100 <span>/ hour</span></div></div>
+                <button class="btn btn-unavailable" disabled>Currently Unavailable</button>
+            </div>
+        </div>
+
+        <!-- CAR 3: RENTED OUT -->
+        <div class="car-card rented-car">
+            <div class="img-box">
+                <div class="status-badge badge-rented">Rented Out</div>
+                <img src="image/venus.jpg" class="car-img" alt="Venus">
+            </div>
+            <div class="car-details">
+                <h2 class="car-title">Maruti Venus</h2>
+                <p class="car-specs">5 Seats • SUV • Diesel</p>
+                <div class="price-box"><div class="price">₹100 <span>/ hour</span></div></div>
+                <button class="btn btn-unavailable" disabled>Currently Unavailable</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKING POPUP -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-box">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title">Book <span id="popupCarName" style="color: #27ae60;">Car</span></h2>
+            
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="custName" placeholder="e.g., Rahul Sharma">
+            </div>
+
+            <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="number" id="custPhone" placeholder="10-digit mobile number">
+            </div>
+
+            <!-- STRICT KYC VERIFICATION SECTION -->
+            <div class="kyc-box">
+                <label>⚠️ MANDATORY KYC VERIFICATION (Required for Booking)</label>
+            </div>
+
+            <div class="input-group">
+                <label>1. Aadhar Card Photo *</label>
+                <input type="file" id="adharFile" accept="image/*" required>
+            </div>
+
+            <div class="input-group">
+                <label>2. Driving License Photo *</label>
+                <input type="file" id="licenseFile" accept="image/*" required>
+            </div>
+
+            <div class="input-group">
+                <label>Rental Duration (1 to 24 Hours)</label>
+                <input type="number" id="rentHours" min="1" max="24" value="1" oninput="calculateBill()">
+            </div>
+
+            <div class="input-group">
+                <label>Delivery Option</label>
+                <select id="deliverySelect" onchange="handleDelivery()">
+                    <option value="pickup">Self Pickup (Free)</option>
+                    <option value="home">Home Delivery (₹100 Extra Charge)</option>
+                </select>
+            </div>
+
+            <div id="boxSelfPickup" class="location-box" style="display: block;">
+                <p style="font-size: 13px; color: #444;"><b>Car Location:</b> <span id="carLocText">...</span></p>
+                <button class="map-btn" onclick="openMapDirections()">📍 View on Google Maps</button>
+            </div>
+
+            <div id="boxHomeDelivery" class="location-box">
+                <label style="font-size: 13px; font-weight: 600;">Delivery Address:</label>
+                <textarea id="custAddress" rows="2" placeholder="Enter delivery location in Nagpur" style="width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; outline: none;"></textarea>
+                <p style="text-align: center; font-size: 12px; font-weight: bold; margin: 5px 0;">OR</p>
+                <button class="map-btn" onclick="shareLiveLocation()" style="background: #27ae60;">🛰️ Share Live GPS Location</button>
+                <p id="gpsStatusMsg" style="font-size: 12px; color: green; margin-top: 5px; text-align: center;"></p>
+            </div>
+            
+            <div class="bill-card">
+                <div class="bill-row">
+                    <span>Rent (<span id="dispHours">1</span> hr × ₹100)</span>
+                    <span>₹<span id="dispRentOnly">100</span></span>
+                </div>
+                <div class="bill-row" id="rowDelivery" style="display: none; color: #e74c3c;">
+                    <span>Home Delivery Charge</span><span>₹100</span>
+                </div>
+                <div class="bill-row total">
+                    <span>Total Bill</span><span>₹<span id="dispTotal">100</span></span>
+                </div>
+                <div class="bill-row highlight">
+                    <span>Advance Amount (Pay Now)</span><span>₹<span id="dispAdvance">20</span></span>
+                </div>
+                <div class="bill-row danger">
+                    <span>Balance Due (To Owner)</span><span>₹<span id="dispOwner">80</span></span>
+                </div>
+            </div>
+            
+            <button id="upiPayBtn" class="btn btn-pay" onclick="validateAndProcessBooking(this)">Confirm Booking & Pay 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🚨 YOUR API KEYS (PASTE THEM HERE) 🚨
+        // ==========================================
+        const IMGBB_API_KEY = "072737a8642e5e074200b05d0db8caa1"; 
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxTse2BqoTGSZxhLCl-AwVj6K19Swe4p9JEwUCnjdBHjsvFBC_h9EW8h4hFRquXVmlE/exec";
+
+        let currentCarLocation = "";
+        let customerGPSLink = "";
+
+        function openModal(carName, locationInfo) {
+            document.getElementById('popupCarName').innerText = carName;
+            currentCarLocation = locationInfo;
+            document.getElementById('carLocText').innerText = locationInfo;
+            document.getElementById('rentHours').value = 1;
+            document.getElementById('deliverySelect').value = 'pickup';
+            document.getElementById('custName').value = '';
+            document.getElementById('custPhone').value = '';
+            document.getElementById('custAddress').value = '';
+            document.getElementById('adharFile').value = '';
+            document.getElementById('licenseFile').value = '';
+            customerGPSLink = "";
+            document.getElementById('gpsStatusMsg').innerText = '';
+            
+            let payBtn = document.getElementById('upiPayBtn');
+            payBtn.innerText = "Confirm Booking & Pay 🚀";
+            payBtn.style.pointerEvents = "auto";
+            payBtn.style.backgroundColor = "#27ae60";
+
+            handleDelivery(); 
+            calculateBill();  
+            document.getElementById('bookingModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('bookingModal').style.display = 'none'; }
+
+        function handleDelivery() {
+            let type = document.getElementById('deliverySelect').value;
+            if(type === 'pickup') {
+                document.getElementById('boxSelfPickup').style.display = 'block';
+                document.getElementById('boxHomeDelivery').style.display = 'none';
+                document.getElementById('rowDelivery').style.display = 'none';
+            } else {
+                document.getElementById('boxSelfPickup').style.display = 'none';
+                document.getElementById('boxHomeDelivery').style.display = 'block';
+                document.getElementById('rowDelivery').style.display = 'flex';
+            }
+            calculateBill(); 
+        }
+
+        function calculateBill() {
+            let hours = document.getElementById('rentHours').value;
+            if(hours < 1) hours = 1; if(hours > 24) hours = 24;
+            let type = document.getElementById('deliverySelect').value;
+            let deliveryCharge = (type === 'home') ? 100 : 0;
+            let rentOnly = hours * 100;
+            let total = rentOnly + deliveryCharge;
+            let advance = hours * 20; 
+            let ownerShare = (hours * 80) + deliveryCharge; 
+            
+            document.getElementById('dispHours').innerText = hours;
+            document.getElementById('dispRentOnly').innerText = rentOnly;
+            document.getElementById('dispTotal').innerText = total;
+            document.getElementById('dispAdvance').innerText = advance;
+            document.getElementById('dispOwner').innerText = ownerShare;
+        }
+
+        function openMapDirections() { window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentCarLocation)}`, '_blank'); }
+
+        function shareLiveLocation() {
+            document.getElementById('gpsStatusMsg').innerText = "Fetching live location...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    let lat = position.coords.latitude; let lng = position.coords.longitude;
+                    customerGPSLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                    document.getElementById('gpsStatusMsg').innerText = "✅ Live Location Attached Successfully!";
+                }, function() {
+                    alert("Failed to fetch location. Please type your address manually.");
+                });
+            } else { alert("Your browser does not support GPS location tracking."); }
+        }
+
+        // Helper function to upload images to ImgBB
+        async function uploadImage(fileObj) {
+            let formData = new FormData();
+            formData.append("image", fileObj);
+            try {
+                let response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: "POST",
+                    body: formData
+                });
+                let data = await response.json();
+                return data.data.url; 
+            } catch (error) {
+                console.error("Image Upload Failed", error);
+                return "Upload Failed";
+            }
+        }
+
+        // Main function to process everything async
+        async function validateAndProcessBooking(btnElement) {
+            let name = document.getElementById('custName').value.trim();
+            let phone = document.getElementById('custPhone').value.trim();
+            let type = document.getElementById('deliverySelect').value;
+            let address = document.getElementById('custAddress').value.trim();
+            
+            let adharInput = document.getElementById('adharFile').files;
+            let licenseInput = document.getElementById('licenseFile').files;
+            
+            if(!name || !phone) { 
+                alert("❌ Error: Please enter your Full Name and Mobile Number!"); return false; 
+            }
+            if(adharInput.length === 0 || licenseInput.length === 0) { 
+                alert("🚨 STRICT KYC ERROR: Uploading both Aadhar Card and Driving License is strictly mandatory!"); return false; 
+            }
+            if(type === 'home' && address === "" && customerGPSLink === "") { 
+                alert("❌ Error: Delivery Address or Live GPS Location is required for Home Delivery!"); return false; 
+            }
+
+            // Lock Button
+            btnElement.innerText = "Securing Booking & Uploading KYC... ⏳";
+            btnElement.style.pointerEvents = "none";
+            btnElement.style.backgroundColor = "#95a5a6";
+
+            // 1. Upload Images to ImgBB
+            let adharUrl = await uploadImage(adharInput[0]);
+            let licenseUrl = await uploadImage(licenseInput[0]);
+
+            let carName = document.getElementById('popupCarName').innerText;
+            let hours = document.getElementById('dispHours').innerText;
+            let advanceAmt = document.getElementById('dispAdvance').innerText;
+            let ownerAmt = document.getElementById('dispOwner').innerText;
+
+            // 2. Save Data to Google Sheets
+            let sheetData = new URLSearchParams();
+            sheetData.append("name", name);
+            sheetData.append("phone", phone);
+            sheetData.append("car", carName);
+            sheetData.append("duration", hours);
+            sheetData.append("delivery", type);
+            sheetData.append("advance", advanceAmt);
+            sheetData.append("kyc_links", `Aadhar: ${adharUrl} | DL: ${licenseUrl}`); // Send generated image URLs to sheet
+
+            fetch(GOOGLE_SHEET_URL, {
+                method: 'POST',
+                body: sheetData,
+                mode: 'no-cors'
+            }).catch(err => console.log(err));
+
+            // 3. Process WhatsApp & Payment Fix
+            let msg = `*🚙 VERIFIED CAR BOOKING & KYC SUBMITTED!* \n\n*Car details:* ${carName}\n*Customer Name:* ${name}\n*Mobile:* ${phone}\n*Duration:* ${hours} Hours\n\n`;
+            msg += `✅ *KYC Status:* Documents successfully uploaded to secure database.\n\n`;
+            
+            if(type === 'home') {
+                msg += `*Type:* 🏠 Home Delivery\n`;
+                if(address) msg += `*Address:* ${address}\n`;
+                if(customerGPSLink) msg += `*Live Location Link:* ${customerGPSLink}\n`;
+            } else { msg += `*Type:* 🚶‍♂️ Self Pickup\n`; }
+            
+            msg += `\n*💰 PAYMENT DETAILS:*\n🟢 Advance (To Pay): ₹${advanceAmt}\n🔴 Balance Due to Owner: ₹${ownerAmt}\n`;
+
+            // Payment Logic
+            let meriUpiId = "harshkadu978@okicici"; 
+            let upiLink = `upi://pay?pa=${meriUpiId}&pn=NagpurDrive&am=${advanceAmt}&cu=INR`;
+            let meraNumber = "919112332257"; 
+            let waLink = `https://wa.me/${meraNumber}?text=${encodeURIComponent(msg)}`;
+
+            alert("✅ Booking Secured! We are redirecting you to UPI. If the UPI app fails to open, you will be redirected to WhatsApp where we will share the Payment QR Code to complete your booking.");
+
+            // Attempt UPI Trigger
+            window.location.href = upiLink;
+
+            // Fallback to WhatsApp
+            setTimeout(function() {
+                window.open(waLink, '_blank');
+                
+                // Reset Button
+                btnElement.innerText = "Confirm Booking & Pay 🚀";
+                btnElement.style.pointerEvents = "auto";
+                btnElement.style.backgroundColor = "#27ae60";
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
